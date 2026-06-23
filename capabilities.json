@@ -1,0 +1,183 @@
+{
+  "dataRoles": [
+    {
+      "name": "source",
+      "kind": "Grouping",
+      "displayName": "Source Node",
+      "description": "Origin of the connection (e.g. agent name, queue name)"
+    },
+    {
+      "name": "target",
+      "kind": "Grouping",
+      "displayName": "Target Node",
+      "description": "Destination of the connection (e.g. routing target, outcome)"
+    },
+    {
+      "name": "value",
+      "kind": "Measure",
+      "displayName": "Signal Strength",
+      "description": "Numeric value representing flow intensity (call count, transfer count)"
+    },
+    {
+      "name": "nodeCategory",
+      "kind": "Grouping",
+      "displayName": "Node Category",
+      "description": "Optional grouping for color-coding nodes by type (e.g. Agent, Queue, IVR)"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "table": {
+        "rows": {
+          "select": [
+            { "for": { "in": "source" } },
+            { "for": { "in": "target" } },
+            { "for": { "in": "value" } },
+            { "for": { "in": "nodeCategory" } }
+          ],
+          "dataReductionAlgorithm": { "top": { "count": 30000 } }
+        }
+      }
+    }
+  ],
+  "objects": {
+    "nodeColors": {
+      "displayName": "Node Colors",
+      "properties": {
+        "activeColor": {
+          "displayName": "Active Node Color",
+          "type": { "fill": { "solid": { "color": true } } }
+        },
+        "idleColor": {
+          "displayName": "Idle Node Color",
+          "type": { "fill": { "solid": { "color": true } } }
+        },
+        "firingColor": {
+          "displayName": "Firing Node Color",
+          "type": { "fill": { "solid": { "color": true } } }
+        }
+      }
+    },
+    "nodeSize": {
+      "displayName": "Node Size",
+      "properties": {
+        "minRadius": {
+          "displayName": "Minimum Radius (px)",
+          "type": { "numeric": true }
+        },
+        "maxRadius": {
+          "displayName": "Maximum Radius (px)",
+          "type": { "numeric": true }
+        }
+      }
+    },
+    "edgeStyle": {
+      "displayName": "Edge / Synapse Style",
+      "properties": {
+        "edgeColor": {
+          "displayName": "Edge Color",
+          "type": { "fill": { "solid": { "color": true } } }
+        },
+        "minThickness": {
+          "displayName": "Min Thickness (px)",
+          "type": { "numeric": true }
+        },
+        "maxThickness": {
+          "displayName": "Max Thickness (px)",
+          "type": { "numeric": true }
+        },
+        "edgeOpacity": {
+          "displayName": "Edge Opacity",
+          "type": { "numeric": true }
+        }
+      }
+    },
+    "pulseEffect": {
+      "displayName": "Pulse & Glow Effects",
+      "properties": {
+        "pulseColor": {
+          "displayName": "Pulse / Particle Color",
+          "type": { "fill": { "solid": { "color": true } } }
+        },
+        "glowIntensity": {
+          "displayName": "Glow Intensity",
+          "type": { "numeric": true }
+        },
+        "animationSpeed": {
+          "displayName": "Animation Speed (1=slow, 10=fast)",
+          "type": { "numeric": true }
+        },
+        "particleCount": {
+          "displayName": "Particles per Edge",
+          "type": { "numeric": true }
+        }
+      }
+    },
+    "labelStyle": {
+      "displayName": "Labels",
+      "properties": {
+        "showLabels": {
+          "displayName": "Show Labels",
+          "type": { "bool": true }
+        },
+        "fontFamily": {
+          "displayName": "Font Family",
+          "type": { "formatting": { "fontFamily": true } }
+        },
+        "fontSize": {
+          "displayName": "Font Size (px)",
+          "type": { "numeric": true }
+        },
+        "fontColor": {
+          "displayName": "Font Color",
+          "type": { "fill": { "solid": { "color": true } } }
+        }
+      }
+    },
+    "background": {
+      "displayName": "Background",
+      "properties": {
+        "backgroundColor": {
+          "displayName": "Background Color",
+          "type": { "fill": { "solid": { "color": true } } }
+        }
+      }
+    },
+    "layout": {
+      "displayName": "Layout",
+      "properties": {
+        "layoutType": {
+          "displayName": "Layout Type",
+          "type": {
+            "enumeration": [
+              { "value": "force",        "displayName": "Force-Directed" },
+              { "value": "hierarchical", "displayName": "Hierarchical"   }
+            ]
+          }
+        },
+        "hierarchyDirection": {
+          "displayName": "Hierarchy Direction",
+          "type": {
+            "enumeration": [
+              { "value": "TB", "displayName": "Top → Bottom" },
+              { "value": "LR", "displayName": "Left → Right"  }
+            ]
+          }
+        },
+        "forceStrength": {
+          "displayName": "Node Repulsion",
+          "type": { "numeric": true }
+        },
+        "linkDistance": {
+          "displayName": "Link Distance (px)",
+          "type": { "numeric": true }
+        },
+        "chargeStrength": {
+          "displayName": "Charge Strength",
+          "type": { "numeric": true }
+        }
+      }
+    }
+  },
+  "privileges": []
+}
