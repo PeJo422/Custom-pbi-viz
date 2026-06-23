@@ -2,3 +2,4 @@ node_modules/
 .tmp/
 dist/
 *.pbiviz
+webpack.statistics.prod.html
