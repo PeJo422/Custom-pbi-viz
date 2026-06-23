@@ -1,66 +1,65 @@
 import powerbi from "powerbi-visuals-api";
-import { GraphData, GraphNode, GraphEdge } from "../types";
+import { EVData } from "../types";
 
-export function transformDataView(dataView: powerbi.DataView | undefined): GraphData {
-  const empty: GraphData = { nodes: [], edges: [], maxValue: 0, minValue: 0 };
-  if (!dataView?.table?.rows?.length) return empty;
+const DEFAULTS: EVData = {
+  speed:       124,
+  batteryPct:  84,
+  range:       512,
+  regenPower:  42,
+  efficiency:  6.8,
+  consumption: 14.7,
+  motorPower:  186,
+  torque:      480,
+  motorTemp:   68,
+  packTemp:    28,
+  cabinTemp:   22,
+  ambientTemp: 21,
+  driveMode:   "Comfort+"
+};
+
+export function transformDataView(dataView: powerbi.DataView | undefined): EVData {
+  if (!dataView?.table?.rows?.length) return { ...DEFAULTS };
 
   const table   = dataView.table;
   const columns = table.columns;
 
-  // Map role names → column index
-  const colIndex: Record<string, number> = {};
+  // Map role name → column index
+  const colIdx: Record<string, number> = {};
   columns.forEach((col, i) => {
     const roles = col.roles as Record<string, boolean> | undefined;
     if (roles) {
-      Object.keys(roles).forEach(role => {
-        if (roles[role]) colIndex[role] = i;
-      });
+      Object.keys(roles).forEach(role => { if (roles[role]) colIdx[role] = i; });
     }
   });
 
-  const sourceIdx   = colIndex["source"];
-  const targetIdx   = colIndex["target"];
-  const valueIdx    = colIndex["value"];
-  const categoryIdx = colIndex["nodeCategory"];
+  const row = table.rows[0];
 
-  if (sourceIdx === undefined || targetIdx === undefined) return empty;
-
-  const nodeMap = new Map<string, GraphNode>();
-  const edgeMap = new Map<string, GraphEdge>();
-
-  const getOrCreate = (id: string, category?: string): GraphNode => {
-    if (!nodeMap.has(id)) {
-      nodeMap.set(id, { id, category, totalValue: 0 });
-    }
-    return nodeMap.get(id)!;
-  };
-
-  for (const row of table.rows) {
-    const sourceId = String(row[sourceIdx] ?? "").trim();
-    const targetId = String(row[targetIdx] ?? "").trim();
-    if (!sourceId || !targetId) continue;
-
-    const value    = valueIdx    !== undefined ? Number(row[valueIdx]    ?? 0) : 1;
-    const category = categoryIdx !== undefined ? String(row[categoryIdx] ?? "") : undefined;
-
-    const src = getOrCreate(sourceId, category);
-    const tgt = getOrCreate(targetId, category);
-    src.totalValue += value;
-    tgt.totalValue += value;
-
-    const edgeId = `${sourceId}__${targetId}`;
-    if (edgeMap.has(edgeId)) {
-      edgeMap.get(edgeId)!.value += value;
-    } else {
-      edgeMap.set(edgeId, { id: edgeId, source: src, target: tgt, value });
-    }
+  function num(role: string, fallback: number): number {
+    const idx = colIdx[role];
+    if (idx === undefined) return fallback;
+    const v = Number(row[idx]);
+    return isNaN(v) ? fallback : v;
   }
 
-  const edges    = Array.from(edgeMap.values());
-  const values   = edges.map(e => e.value);
-  const maxValue = values.length ? Math.max(...values) : 0;
-  const minValue = values.length ? Math.min(...values) : 0;
+  function str(role: string, fallback: string): string {
+    const idx = colIdx[role];
+    if (idx === undefined) return fallback;
+    return String(row[idx] ?? fallback).trim() || fallback;
+  }
 
-  return { nodes: Array.from(nodeMap.values()), edges, maxValue, minValue };
+  return {
+    speed:       num("speed",       DEFAULTS.speed),
+    batteryPct:  Math.min(100, Math.max(0, num("batteryPct", DEFAULTS.batteryPct))),
+    range:       num("range",       DEFAULTS.range),
+    regenPower:  num("regenPower",  DEFAULTS.regenPower),
+    efficiency:  num("efficiency",  DEFAULTS.efficiency),
+    consumption: num("consumption", DEFAULTS.consumption),
+    motorPower:  num("motorPower",  DEFAULTS.motorPower),
+    torque:      num("torque",      DEFAULTS.torque),
+    motorTemp:   num("motorTemp",   DEFAULTS.motorTemp),
+    packTemp:    num("packTemp",    DEFAULTS.packTemp),
+    cabinTemp:   num("cabinTemp",   DEFAULTS.cabinTemp),
+    ambientTemp: num("ambientTemp", DEFAULTS.ambientTemp),
+    driveMode:   str("driveMode",   DEFAULTS.driveMode)
+  };
 }

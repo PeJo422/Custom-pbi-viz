@@ -1,28 +1,82 @@
 {
   "dataRoles": [
     {
-      "name": "source",
-      "kind": "Grouping",
-      "displayName": "Source Node",
-      "description": "Origin of the connection (e.g. agent name, queue name)"
-    },
-    {
-      "name": "target",
-      "kind": "Grouping",
-      "displayName": "Target Node",
-      "description": "Destination of the connection (e.g. routing target, outcome)"
-    },
-    {
-      "name": "value",
+      "name": "speed",
       "kind": "Measure",
-      "displayName": "Signal Strength",
-      "description": "Numeric value representing flow intensity (call count, transfer count)"
+      "displayName": "Speed (km/h)",
+      "description": "Current vehicle speed"
     },
     {
-      "name": "nodeCategory",
+      "name": "batteryPct",
+      "kind": "Measure",
+      "displayName": "Battery (%)",
+      "description": "State of charge 0–100"
+    },
+    {
+      "name": "range",
+      "kind": "Measure",
+      "displayName": "Range (km)",
+      "description": "Projected remaining range"
+    },
+    {
+      "name": "regenPower",
+      "kind": "Measure",
+      "displayName": "Regen Power (kW)",
+      "description": "Current regenerative braking power"
+    },
+    {
+      "name": "efficiency",
+      "kind": "Measure",
+      "displayName": "Efficiency (km/kWh)",
+      "description": "Energy efficiency"
+    },
+    {
+      "name": "consumption",
+      "kind": "Measure",
+      "displayName": "Consumption (kWh/100km)",
+      "description": "Energy consumption per 100 km"
+    },
+    {
+      "name": "motorPower",
+      "kind": "Measure",
+      "displayName": "Motor Power (kW)",
+      "description": "Current motor output power"
+    },
+    {
+      "name": "torque",
+      "kind": "Measure",
+      "displayName": "Torque (Nm)",
+      "description": "Current motor torque"
+    },
+    {
+      "name": "motorTemp",
+      "kind": "Measure",
+      "displayName": "Motor Temp (°C)",
+      "description": "Motor temperature"
+    },
+    {
+      "name": "packTemp",
+      "kind": "Measure",
+      "displayName": "Pack Temp (°C)",
+      "description": "Battery pack temperature"
+    },
+    {
+      "name": "cabinTemp",
+      "kind": "Measure",
+      "displayName": "Cabin Temp (°C)",
+      "description": "Interior cabin temperature"
+    },
+    {
+      "name": "ambientTemp",
+      "kind": "Measure",
+      "displayName": "Ambient Temp (°C)",
+      "description": "Outside air temperature"
+    },
+    {
+      "name": "driveMode",
       "kind": "Grouping",
-      "displayName": "Node Category",
-      "description": "Optional grouping for color-coding nodes by type (e.g. Agent, Queue, IVR)"
+      "displayName": "Drive Mode",
+      "description": "Text label for active drive mode (e.g. Comfort+, Sport, Eco)"
     }
   ],
   "dataViewMappings": [
@@ -30,150 +84,68 @@
       "table": {
         "rows": {
           "select": [
-            { "for": { "in": "source" } },
-            { "for": { "in": "target" } },
-            { "for": { "in": "value" } },
-            { "for": { "in": "nodeCategory" } }
+            { "for": { "in": "speed" } },
+            { "for": { "in": "batteryPct" } },
+            { "for": { "in": "range" } },
+            { "for": { "in": "regenPower" } },
+            { "for": { "in": "efficiency" } },
+            { "for": { "in": "consumption" } },
+            { "for": { "in": "motorPower" } },
+            { "for": { "in": "torque" } },
+            { "for": { "in": "motorTemp" } },
+            { "for": { "in": "packTemp" } },
+            { "for": { "in": "cabinTemp" } },
+            { "for": { "in": "ambientTemp" } },
+            { "for": { "in": "driveMode" } }
           ],
-          "dataReductionAlgorithm": { "top": { "count": 30000 } }
+          "dataReductionAlgorithm": { "top": { "count": 1 } }
         }
       }
     }
   ],
   "objects": {
-    "nodeColors": {
-      "displayName": "Node Colors",
+    "display": {
+      "displayName": "Display",
       "properties": {
-        "activeColor": {
-          "displayName": "Active Node Color",
-          "type": { "fill": { "solid": { "color": true } } }
-        },
-        "idleColor": {
-          "displayName": "Idle Node Color",
-          "type": { "fill": { "solid": { "color": true } } }
-        },
-        "firingColor": {
-          "displayName": "Firing Node Color",
-          "type": { "fill": { "solid": { "color": true } } }
-        }
-      }
-    },
-    "nodeSize": {
-      "displayName": "Node Size",
-      "properties": {
-        "minRadius": {
-          "displayName": "Minimum Radius (px)",
-          "type": { "numeric": true }
-        },
-        "maxRadius": {
-          "displayName": "Maximum Radius (px)",
-          "type": { "numeric": true }
-        }
-      }
-    },
-    "edgeStyle": {
-      "displayName": "Edge / Synapse Style",
-      "properties": {
-        "edgeColor": {
-          "displayName": "Edge Color",
-          "type": { "fill": { "solid": { "color": true } } }
-        },
-        "minThickness": {
-          "displayName": "Min Thickness (px)",
-          "type": { "numeric": true }
-        },
-        "maxThickness": {
-          "displayName": "Max Thickness (px)",
-          "type": { "numeric": true }
-        },
-        "edgeOpacity": {
-          "displayName": "Edge Opacity",
-          "type": { "numeric": true }
-        }
-      }
-    },
-    "pulseEffect": {
-      "displayName": "Pulse & Glow Effects",
-      "properties": {
-        "pulseColor": {
-          "displayName": "Pulse / Particle Color",
-          "type": { "fill": { "solid": { "color": true } } }
-        },
-        "glowIntensity": {
-          "displayName": "Glow Intensity",
-          "type": { "numeric": true }
-        },
-        "animationSpeed": {
-          "displayName": "Animation Speed (1=slow, 10=fast)",
-          "type": { "numeric": true }
-        },
-        "particleCount": {
-          "displayName": "Particles per Edge",
-          "type": { "numeric": true }
-        }
-      }
-    },
-    "labelStyle": {
-      "displayName": "Labels",
-      "properties": {
-        "showLabels": {
-          "displayName": "Show Labels",
+        "showAnimations": {
+          "displayName": "Show Animations",
           "type": { "bool": true }
         },
-        "fontFamily": {
-          "displayName": "Font Family",
-          "type": { "formatting": { "fontFamily": true } }
+        "showAurora": {
+          "displayName": "Show Aurora Background",
+          "type": { "bool": true }
         },
-        "fontSize": {
-          "displayName": "Font Size (px)",
-          "type": { "numeric": true }
-        },
-        "fontColor": {
-          "displayName": "Font Color",
-          "type": { "fill": { "solid": { "color": true } } }
+        "gear": {
+          "displayName": "Active Gear",
+          "type": {
+            "enumeration": [
+              { "value": "P", "displayName": "P — Park" },
+              { "value": "R", "displayName": "R — Reverse" },
+              { "value": "N", "displayName": "N — Neutral" },
+              { "value": "D", "displayName": "D — Drive" },
+              { "value": "B", "displayName": "B — Brake/Regen" }
+            ]
+          }
         }
       }
     },
-    "background": {
-      "displayName": "Background",
+    "vehicle": {
+      "displayName": "Vehicle Info",
       "properties": {
-        "backgroundColor": {
-          "displayName": "Background Color",
-          "type": { "fill": { "solid": { "color": true } } }
-        }
-      }
-    },
-    "layout": {
-      "displayName": "Layout",
-      "properties": {
-        "layoutType": {
-          "displayName": "Layout Type",
-          "type": {
-            "enumeration": [
-              { "value": "force",        "displayName": "Force-Directed" },
-              { "value": "hierarchical", "displayName": "Hierarchical"   }
-            ]
-          }
+        "brandLabel": {
+          "displayName": "Brand Label",
+          "type": { "text": true }
         },
-        "hierarchyDirection": {
-          "displayName": "Hierarchy Direction",
-          "type": {
-            "enumeration": [
-              { "value": "TB", "displayName": "Top → Bottom" },
-              { "value": "LR", "displayName": "Left → Right"  }
-            ]
-          }
+        "version": {
+          "displayName": "Version Tag",
+          "type": { "text": true }
         },
-        "forceStrength": {
-          "displayName": "Node Repulsion",
+        "batteryCapacity": {
+          "displayName": "Battery Capacity (kWh)",
           "type": { "numeric": true }
         },
-        "linkDistance": {
-          "displayName": "Link Distance (px)",
-          "type": { "numeric": true }
-        },
-        "chargeStrength": {
-          "displayName": "Charge Strength",
+        "peakPower": {
+          "displayName": "Peak Motor Power (kW)",
           "type": { "numeric": true }
         }
       }

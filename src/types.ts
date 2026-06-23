@@ -1,39 +1,28 @@
 import { VisualFormattingSettingsModel } from "./settings";
 
-export interface GraphNode {
-  id: string;
-  category?: string;
-  totalValue: number;
-  // D3 force simulation mutates these in place
-  x?: number;
-  y?: number;
-  vx?: number;
-  vy?: number;
-  fx?: number | null;
-  fy?: number | null;
-}
-
-export interface GraphEdge {
-  id: string;
-  source: GraphNode;
-  target: GraphNode;
-  value: number;
-}
-
-export interface GraphData {
-  nodes: GraphNode[];
-  edges: GraphEdge[];
-  maxValue: number;
-  minValue: number;
+export interface EVData {
+  speed:       number;
+  batteryPct:  number;
+  range:       number;
+  regenPower:  number;
+  efficiency:  number;
+  consumption: number;
+  motorPower:  number;
+  torque:      number;
+  motorTemp:   number;
+  packTemp:    number;
+  cabinTemp:   number;
+  ambientTemp: number;
+  driveMode:   string;
 }
 
 export interface Viewport {
-  width: number;
+  width:  number;
   height: number;
 }
 
-export interface SynapticFlowProps {
-  data: GraphData;
+export interface EVDashboardProps {
+  data:     EVData;
   settings: VisualFormattingSettingsModel;
   viewport: Viewport;
 }
