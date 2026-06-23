@@ -14,21 +14,21 @@ import IVisualEventService      = powerbi.extensibility.IVisualEventService;
 
 import { VisualFormattingSettingsModel } from "./settings";
 import { transformDataView }             from "./utils/dataTransform";
-import { SynapticFlow }                  from "./components/SynapticFlow";
+import { EVDashboard }                   from "./components/EVDashboard";
 
 export class Visual implements IVisual {
-  private readonly events:   IVisualEventService;
-  private readonly fmtSvc:   FormattingSettingsService;
-  private readonly mountEl:  HTMLDivElement;
+  private readonly events:  IVisualEventService;
+  private readonly fmtSvc:  FormattingSettingsService;
+  private readonly mountEl: HTMLDivElement;
   private settings: VisualFormattingSettingsModel;
 
   constructor(options: VisualConstructorOptions) {
-    this.events   = options.host.eventService;
-    this.fmtSvc   = new FormattingSettingsService();
-    this.settings  = new VisualFormattingSettingsModel();
+    this.events  = options.host.eventService;
+    this.fmtSvc  = new FormattingSettingsService();
+    this.settings = new VisualFormattingSettingsModel();
 
     this.mountEl = document.createElement("div");
-    this.mountEl.style.cssText = "width:100%;height:100%;";
+    this.mountEl.style.cssText = "width:100%;height:100%;position:relative;";
     options.element.appendChild(this.mountEl);
   }
 
@@ -40,11 +40,11 @@ export class Visual implements IVisual {
         options.dataViews?.[0]
       );
 
-      const graphData = transformDataView(options.dataViews?.[0]);
+      const evData = transformDataView(options.dataViews?.[0]);
 
       ReactDOM.render(
-        React.createElement(SynapticFlow, {
-          data:     graphData,
+        React.createElement(EVDashboard, {
+          data:     evData,
           settings: this.settings,
           viewport: {
             width:  Math.max(1, options.viewport.width),
@@ -56,7 +56,7 @@ export class Visual implements IVisual {
 
       this.events.renderingFinished(options);
     } catch (err) {
-      console.error("[SynapticFlow]", err);
+      console.error("[EVDashboard]", err);
       this.events.renderingFailed(options, String(err));
     }
   }
